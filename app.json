@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "VivahaBandhan",
+    "slug": "vivahabandhan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FCEABB"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vivahabandhan.app"
+    },
+    "android": {
+      "package": "com.vivahabandhan.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FCEABB"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES",
+        "INTERNET"
+      ],
+      "queries": [
+        {
+          "package": "com.cashfree.pg",
+          "scheme": "https"
+        },
+        {
+          "package": "com.cashfree.pg",
+          "scheme": "cashfree"
+        }
+      ]
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": "ON_LOAD"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d26ba085-77d0-45af-a459-d0c626bea385"
+      }
+    }
+  }
+}

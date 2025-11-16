@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection
+    match /users/{uid} {
+      // Users can read and write their own profile
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      
+      // Users can read other users' profiles (for matching)
+      allow read: if request.auth != null;
+    }
+    
+    // Interests collection
+    match /interests/{interestId} {
+      // Users can create interests
+      allow create: if request.auth != null && 
+                       request.resource.data.fromId == request.auth.uid;
+      
+      // Users can read interests they sent or received
+      allow read: if request.auth != null && 
+                     (resource.data.fromId == request.auth.uid || 
+                      resource.data.toId == request.auth.uid);
+      
+      // Users can update interests they received (to accept/reject)
+      allow update: if request.auth != null && 
+                       resource.data.toId == request.auth.uid;
+    }
+    
+    // Matches collection
+    match /matches/{uid} {
+      // Users can read and write their own matches
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+
