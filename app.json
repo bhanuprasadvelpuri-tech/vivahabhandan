@@ -5,9 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#FCEABB"
     },
@@ -21,10 +19,6 @@
     "android": {
       "package": "com.vivahabandhan.app",
       "versionCode": 1,
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FCEABB"
-      },
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
@@ -36,12 +30,7 @@
       ],
       "queries": [
         {
-          "package": "com.cashfree.pg",
-          "scheme": "https"
-        },
-        {
-          "package": "com.cashfree.pg",
-          "scheme": "cashfree"
+          "schemes": ["https", "cashfree"]
         }
       ]
     },
