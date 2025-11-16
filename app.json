@@ -5,17 +5,19 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#FCEABB"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+
+    "assetBundlePatterns": ["**/*"],
+
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.vivahabandhan.app"
     },
+
     "android": {
       "package": "com.vivahabandhan.app",
       "versionCode": 1,
@@ -41,10 +43,28 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
+
     "extra": {
       "eas": {
         "projectId": "d26ba085-77d0-45af-a459-d0c626bea385"
       }
-    }
+    },
+
+    "cli": {
+      "appVersionSource": "remote"
+    },
+
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 34,
+            "targetSdkVersion": 34,
+            "minSdkVersion": 23
+          }
+        }
+      ]
+    ]
   }
 }
