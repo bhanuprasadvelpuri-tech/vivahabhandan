@@ -17,6 +17,12 @@ type RootStackParamList = {
   Login: undefined;
   Registration: undefined;
   HomeScreen: undefined;
+  OTPVerification: {
+    phoneNumber: string;
+    fullName?: string;
+    gender?: string;
+    dateOfBirth?: string;
+  };
 };
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Login'>;
@@ -32,17 +38,24 @@ export default function LoginScreen() {
       Alert.alert('Error', 'Please enter a valid phone number');
       return;
     }
-    Alert.alert('OTP Sent', 'OTP has been sent to your phone number');
+    
+    // Navigate to OTP Verification screen
+    navigation.navigate('OTPVerification', {
+      phoneNumber: phoneNumber,
+    });
   };
 
   const handleLogin = () => {
-    if (!phoneNumber || !otp) {
-      Alert.alert('Error', 'Please enter phone number and OTP');
+    // This is now handled by OTP Verification screen
+    // Keep for backward compatibility but redirect to OTP flow
+    if (!phoneNumber || phoneNumber.length < 10) {
+      Alert.alert('Error', 'Please enter a valid phone number');
       return;
     }
-    if (navigation.navigate) {
-      (navigation as any).navigate('HomeScreen');
-    }
+    
+    navigation.navigate('OTPVerification', {
+      phoneNumber: phoneNumber,
+    });
   };
 
   const handleRegister = () => {

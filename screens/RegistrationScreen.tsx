@@ -18,6 +18,12 @@ type RootStackParamList = {
   Registration: undefined;
   ProfileSetupScreen: undefined;
   LoginScreen: undefined;
+  OTPVerification: {
+    phoneNumber: string;
+    fullName?: string;
+    gender?: string;
+    dateOfBirth?: string;
+  };
 };
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Registration'>;
@@ -33,22 +39,25 @@ export default function RegistrationScreen() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [showGenderPicker, setShowGenderPicker] = useState(false);
 
-  const handleSendOTP = () => {
-    if (!phoneNumber || phoneNumber.length < 10) {
-      Alert.alert('Error', 'Please enter a valid phone number');
-      return;
-    }
-    Alert.alert('OTP Sent', 'OTP has been sent to your phone number');
-  };
-
   const handleContinue = () => {
     if (!fullName || !gender || !dateOfBirth || !phoneNumber) {
       Alert.alert('Error', 'Please fill all fields');
       return;
     }
-    if (navigation.navigate) {
-      (navigation as any).navigate('RegistrationProfileSetup');
+    
+    // Validate phone number
+    if (phoneNumber.length < 10) {
+      Alert.alert('Error', 'Please enter a valid phone number');
+      return;
     }
+
+    // Navigate to OTP Verification screen with user data
+    navigation.navigate('OTPVerification', {
+      phoneNumber: phoneNumber,
+      fullName: fullName,
+      gender: gender,
+      dateOfBirth: dateOfBirth,
+    });
   };
 
   const handleLogin = () => {

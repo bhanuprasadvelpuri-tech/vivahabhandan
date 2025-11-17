@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VivahaBandhan Icon Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #003B73;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .canvas-container {
+            display: flex;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .canvas-box {
+            flex: 1;
+            min-width: 300px;
+        }
+        .canvas-box h3 {
+            color: #D7263D;
+            margin-bottom: 10px;
+        }
+        canvas {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            display: block;
+            margin: 0 auto;
+        }
+        .controls {
+            margin: 20px 0;
+            padding: 20px;
+            background: #FCEABB;
+            border-radius: 8px;
+        }
+        .controls label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .controls input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background: #D7263D;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #B71C1C;
+        }
+        .info {
+            background: #E3F2FD;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #1976D2;
+        }
+        .brand-colors {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .color-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 VivahaBandhan Icon Generator</h1>
+        <p class="subtitle">Generate app icons for iOS and Android</p>
+
+        <div class="info">
+            <strong>Brand Colors:</strong>
+            <div class="brand-colors">
+                <div class="color-box" style="background: #D7263D;" title="Primary Red"></div>
+                <div class="color-box" style="background: #003B73;" title="Primary Blue"></div>
+                <div class="color-box" style="background: #FCEABB;" title="Accent Yellow"></div>
+                <div class="color-box" style="background: #F9D423;" title="Gold"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <h3>Icon Settings</h3>
+            <label>Icon Text (e.g., "VB", "V", "వి"):</label>
+            <input type="text" id="iconText" value="VB" maxlength="3">
+            
+            <label>Background Color:</label>
+            <input type="color" id="bgColor" value="#FCEABB">
+            
+            <label>Foreground Color:</label>
+            <input type="color" id="fgColor" value="#D7263D">
+            
+            <button onclick="generateIcons()">Generate Icons</button>
+            <button onclick="downloadIcon()">Download iOS Icon</button>
+            <button onclick="downloadAdaptiveIcon()">Download Android Adaptive Icon</button>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-box">
+                <h3>iOS Icon (1024x1024)</h3>
+                <canvas id="iosIcon" width="1024" height="1024"></canvas>
+            </div>
+            <div class="canvas-box">
+                <h3>Android Adaptive Icon (1024x1024)</h3>
+                <canvas id="androidIcon" width="1024" height="1024"></canvas>
+            </div>
+        </div>
+
+        <div class="info">
+            <strong>Instructions:</strong>
+            <ol>
+                <li>Customize the icon text and colors above</li>
+                <li>Click "Generate Icons" to preview</li>
+                <li>Click "Download iOS Icon" to save icon.png</li>
+                <li>Click "Download Android Adaptive Icon" to save adaptive-icon.png</li>
+                <li>Place files in <code>assets/</code> folder</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function generateIcons() {
+            const iconText = document.getElementById('iconText').value || 'VB';
+            const bgColor = document.getElementById('bgColor').value;
+            const fgColor = document.getElementById('fgColor').value;
+
+            // Generate iOS Icon
+            const iosCanvas = document.getElementById('iosIcon');
+            const iosCtx = iosCanvas.getContext('2d');
+            
+            // Background gradient
+            const iosGradient = iosCtx.createLinearGradient(0, 0, 0, 1024);
+            iosGradient.addColorStop(0, '#FCEABB');
+            iosGradient.addColorStop(1, '#FFFFFF');
+            iosCtx.fillStyle = iosGradient;
+            iosCtx.fillRect(0, 0, 1024, 1024);
+
+            // Heart shape
+            iosCtx.fillStyle = fgColor;
+            iosCtx.beginPath();
+            iosCtx.moveTo(512, 800);
+            iosCtx.bezierCurveTo(512, 800, 200, 600, 200, 400);
+            iosCtx.bezierCurveTo(200, 300, 300, 250, 400, 300);
+            iosCtx.bezierCurveTo(450, 250, 512, 200, 512, 200);
+            iosCtx.bezierCurveTo(512, 200, 574, 250, 624, 300);
+            iosCtx.bezierCurveTo(724, 250, 824, 300, 824, 400);
+            iosCtx.bezierCurveTo(824, 600, 512, 800, 512, 800);
+            iosCtx.closePath();
+            iosCtx.fill();
+
+            // Text
+            iosCtx.fillStyle = '#FFFFFF';
+            iosCtx.font = 'bold 200px Arial';
+            iosCtx.textAlign = 'center';
+            iosCtx.textBaseline = 'middle';
+            iosCtx.fillText(iconText, 512, 500);
+
+            // Generate Android Adaptive Icon (foreground only, transparent background)
+            const androidCanvas = document.getElementById('androidIcon');
+            const androidCtx = androidCanvas.getContext('2d');
+            
+            // Transparent background
+            androidCtx.clearRect(0, 0, 1024, 1024);
+
+            // Heart shape (centered, safe zone)
+            androidCtx.fillStyle = fgColor;
+            androidCtx.beginPath();
+            androidCtx.moveTo(512, 700);
+            androidCtx.bezierCurveTo(512, 700, 300, 550, 300, 400);
+            androidCtx.bezierCurveTo(300, 350, 350, 320, 400, 340);
+            androidCtx.bezierCurveTo(425, 320, 462, 300, 512, 300);
+            androidCtx.bezierCurveTo(562, 300, 599, 320, 624, 340);
+            androidCtx.bezierCurveTo(674, 320, 724, 350, 724, 400);
+            androidCtx.bezierCurveTo(724, 550, 512, 700, 512, 700);
+            androidCtx.closePath();
+            androidCtx.fill();
+
+            // Text
+            androidCtx.fillStyle = '#FFFFFF';
+            androidCtx.font = 'bold 180px Arial';
+            androidCtx.textAlign = 'center';
+            androidCtx.textBaseline = 'middle';
+            androidCtx.fillText(iconText, 512, 450);
+        }
+
+        function downloadIcon() {
+            const canvas = document.getElementById('iosIcon');
+            const link = document.createElement('a');
+            link.download = 'icon.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function downloadAdaptiveIcon() {
+            const canvas = document.getElementById('androidIcon');
+            const link = document.createElement('a');
+            link.download = 'adaptive-icon.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Generate on load
+        window.onload = function() {
+            generateIcons();
+        };
+    </script>
+</body>
+</html>
+

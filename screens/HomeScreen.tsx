@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -17,7 +17,8 @@ type RootStackParamList = {
   MatchesScreen: undefined;
   TopPicksScreen: undefined;
   ProfileViewersScreen: undefined;
-  ChatScreen: undefined;
+  ChatScreen: { chatId: string; otherUserId: string };
+  ChatListScreen: undefined;
   RegistrationPhotoUploadScreen: undefined;
   RegistrationPreferencesScreen: undefined;
   RegistrationBioScreen: undefined;
@@ -36,11 +37,9 @@ export default function HomeScreen() {
   // Set to false when user completes registration
   const [isFullyVerified, setIsFullyVerified] = useState(false);
 
-  const handleNavigate = (screenName: keyof RootStackParamList) => {
-    if (navigation.navigate) {
-      (navigation as any).navigate(screenName);
-    }
-  };
+  const handleNavigate = React.useCallback((screenName: keyof RootStackParamList) => {
+    navigation.navigate(screenName as any);
+  }, [navigation]);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -100,7 +99,7 @@ export default function HomeScreen() {
 
             <TouchableOpacity
               style={styles.quickActionCard}
-              onPress={() => handleNavigate('ChatScreen')}
+              onPress={() => handleNavigate('ChatListScreen')}
               activeOpacity={0.7}
             >
               <Text style={styles.quickActionIcon}>💬</Text>
@@ -232,7 +231,7 @@ export default function HomeScreen() {
           style={styles.footerNavItem}
           onPress={() => {
             setActiveTab('Premium');
-            handleNavigate('PremiumPlansScreen');
+            handleNavigate('TestPayment');
           }}
           activeOpacity={0.7}
         >

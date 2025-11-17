@@ -104,7 +104,7 @@ export default function RegistrationPhotoScreen() {
         <View style={styles.photoGridContainer}>
           <View style={styles.photoGrid}>
             {photos.map((photo, index) => (
-              <View key={index} style={styles.photoBoxWrapper}>
+              <View key={photo || `photo-box-${index}`} style={styles.photoBoxWrapper}>
                 <TouchableOpacity
                   style={styles.photoBox}
                   onPress={() => pickImage(index)}

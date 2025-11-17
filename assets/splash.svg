@@ -1,0 +1,17 @@
+
+<svg width="2048" height="2048" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="splashBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FCEABB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="2048" height="2048" fill="url(#splashBg)"/>
+  <text x="1024" y="900" font-size="150" font-weight="bold" 
+        text-anchor="middle" fill="#003B73" font-family="Arial, sans-serif">వివాహబంధన్</text>
+  <text x="1024" y="1050" font-size="80" 
+        text-anchor="middle" fill="#333" font-family="Arial, sans-serif">VivahaBandhan</text>
+  <rect x="824" y="1150" width="400" height="80" rx="40" fill="#D7263D"/>
+  <text x="1024" y="1195" font-size="50" font-weight="bold" 
+        text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif">100% ఉచితం</text>
+</svg>

@@ -9,31 +9,78 @@ import {
   TouchableOpacity,
   Platform,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RouteProp } from '@react-navigation/native';
+import { sendOTP, verifyOTP, storeUserProfile } from '../utils/firebase/phoneAuth';
+import { auth } from '../firebaseConfig';
 
 type RootStackParamList = {
-  OTPVerification: undefined;
+  OTPVerification: {
+    phoneNumber: string;
+    fullName?: string;
+    gender?: string;
+    dateOfBirth?: string;
+  };
+  RegistrationPreferencesScreen: undefined;
   HomeScreen: undefined;
 };
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'OTPVerification'>;
+type OTPVerificationRouteProp = RouteProp<RootStackParamList, 'OTPVerification'>;
 
 export default function OTPVerificationScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const route = useRoute<OTPVerificationRouteProp>();
+  const { phoneNumber, fullName, gender, dateOfBirth } = route.params || { phoneNumber: '' };
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(30);
   const [canResend, setCanResend] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [sendingOTP, setSendingOTP] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
   const inputRefs = useRef<(TextInput | null)[]>([]);
 
+  const handleSendOTP = async () => {
+    if (!phoneNumber) {
+      Alert.alert('Error', 'Phone number is required');
+      return;
+    }
+
+    setSendingOTP(true);
+    try {
+      await sendOTP(phoneNumber);
+      setOtpSent(true);
+      setTimer(60); // Reset timer to 60 seconds
+      setCanResend(false);
+      Alert.alert('OTP Sent', 'OTP has been sent to your mobile number');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to send OTP');
+    } finally {
+      setSendingOTP(false);
+    }
+  };
+
   useEffect(() => {
-    // Auto-focus first input on mount
-    if (inputRefs.current[0]) {
+    // Send OTP automatically when screen loads
+    const sendInitialOTP = async () => {
+      if (phoneNumber && !otpSent) {
+        await handleSendOTP();
+      }
+    };
+    sendInitialOTP();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phoneNumber]);
+
+  useEffect(() => {
+    // Auto-focus first input after OTP is sent
+    if (otpSent && inputRefs.current[0]) {
       inputRefs.current[0].focus();
     }
-  }, []);
+  }, [otpSent]);
 
   useEffect(() => {
     // Timer countdown
@@ -74,26 +121,50 @@ export default function OTPVerificationScreen() {
     }
   };
 
-  const handleResend = () => {
-    if (!canResend) return;
+  const handleResend = async () => {
+    if (!canResend || !phoneNumber) return;
 
-    setTimer(30);
-    setCanResend(false);
-    setOtp(['', '', '', '', '', '']);
-    if (inputRefs.current[0]) {
-      inputRefs.current[0].focus();
-    }
-    Alert.alert('OTP Resent', 'A new OTP has been sent to your mobile number');
+    await handleSendOTP();
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const otpString = otp.join('');
     if (otpString.length !== 6) {
       Alert.alert('Error', 'Please enter complete 6-digit OTP');
       return;
     }
-    if (navigation.navigate) {
-      (navigation as any).navigate('HomeScreen');
+
+    setLoading(true);
+    try {
+      // Verify OTP with Firebase
+      await verifyOTP(otpString);
+
+      // Get current user
+      const user = auth.currentUser;
+      if (!user) {
+        throw new Error('User not found after verification');
+      }
+
+      // Store user profile in Firestore
+      await storeUserProfile(user.uid, {
+        phoneNumber: phoneNumber,
+        fullName: fullName || '',
+        gender: gender || '',
+        dateOfBirth: dateOfBirth || '',
+        createdAt: new Date(),
+      });
+
+      // Navigate to Preferences screen
+      navigation.replace('RegistrationPreferencesScreen');
+    } catch (error: any) {
+      Alert.alert('Verification Failed', error.message || 'Invalid OTP. Please try again.');
+      // Clear OTP on error
+      setOtp(['', '', '', '', '', '']);
+      if (inputRefs.current[0]) {
+        inputRefs.current[0].focus();
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -119,8 +190,14 @@ export default function OTPVerificationScreen() {
         <View style={styles.header}>
           <Text style={styles.headerTitle}>OTP Verification</Text>
           <Text style={styles.headerSubtitle}>
-            Enter the 6-digit OTP sent to your mobile
+            Enter the 6-digit OTP sent to {phoneNumber ? `+91${phoneNumber}` : 'your mobile'}
           </Text>
+          {sendingOTP && (
+            <View style={styles.sendingIndicator}>
+              <ActivityIndicator size="small" color="#FFFFFF" />
+              <Text style={styles.sendingText}>Sending OTP...</Text>
+            </View>
+          )}
         </View>
 
         {/* White Floating Card */}
@@ -168,11 +245,16 @@ export default function OTPVerificationScreen() {
 
           {/* Verify Button */}
           <TouchableOpacity
-            style={styles.verifyButton}
+            style={[styles.verifyButton, loading && styles.verifyButtonDisabled]}
             onPress={handleVerify}
             activeOpacity={0.8}
+            disabled={loading || !otpSent}
           >
-            <Text style={styles.verifyButtonText}>Verify & Continue</Text>
+            {loading ? (
+              <ActivityIndicator color="#000000" />
+            ) : (
+              <Text style={styles.verifyButtonText}>Verify & Continue</Text>
+            )}
           </TouchableOpacity>
 
           {/* Edit Number Option */}
@@ -330,6 +412,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#D7263D',
     textAlign: 'center',
+  },
+  sendingIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  sendingText: {
+    fontSize: 14,
+    color: '#FFFFFF',
+    marginLeft: 8,
+  },
+  verifyButtonDisabled: {
+    opacity: 0.6,
   },
 });
 

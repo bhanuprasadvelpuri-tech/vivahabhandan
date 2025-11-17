@@ -1,7 +1,6 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useFonts } from 'expo-font';
 import { View, ActivityIndicator } from 'react-native';
 import './firebaseConfig';
 import OnboardingIntroScreen from './screens/OnboardingIntroScreen';
@@ -24,6 +23,16 @@ import HomeScreen from './screens/HomeScreen';
 import TestPaymentScreen from './screens/TestPaymentScreen';
 import PaymentSuccessScreen from './screens/PaymentSuccessScreen';
 import PaymentFailedScreen from './screens/PaymentFailedScreen';
+import SplashScreen from './screens/SplashScreen';
+import SearchScreen from './screens/SearchScreen';
+import SettingsScreen from './screens/SettingsScreen';
+import DetailsScreen from './screens/DetailsScreen';
+import ProfileDetailsScreen from './screens/ProfileDetailsScreen';
+import ChatScreen from './screens/ChatScreen';
+import ChatListScreen from './screens/ChatListScreen';
+import MatchesScreen from './screens/MatchesScreen';
+import TopPicksScreen from './screens/TopPicksScreen';
+import ProfileViewersScreen from './screens/ProfileViewersScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -53,7 +62,9 @@ export default function App() {
         screenOptions={{
           headerShown: false,
         }}
+        initialRouteName="Splash"
       >
+        <Stack.Screen name="Splash" component={SplashScreen} />
         <Stack.Screen name="OnboardingIntro" component={OnboardingIntroScreen} />
         <Stack.Screen name="OnboardingFeatures" component={OnboardingFeaturesScreen} />
         <Stack.Screen name="Registration" component={RegistrationScreen} />
@@ -116,6 +127,31 @@ export default function App() {
         <Stack.Screen
           name="PaymentFailed"
           component={PaymentFailedScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="Search" component={SearchScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Settings" component={SettingsScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Details" component={DetailsScreen} options={{ headerShown: false }} />
+        <Stack.Screen
+          name="ProfileDetailsScreen"
+          component={ProfileDetailsScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="ChatListScreen" component={ChatListScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="ChatScreen" component={ChatScreen} options={{ headerShown: false }} />
+        <Stack.Screen
+          name="MatchesScreen"
+          component={MatchesScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="TopPicksScreen"
+          component={TopPicksScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ProfileViewersScreen"
+          component={ProfileViewersScreen}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>

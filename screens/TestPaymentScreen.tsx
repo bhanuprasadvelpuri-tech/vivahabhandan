@@ -69,63 +69,83 @@ export default function TestPaymentScreen() {
         enableBarCollapsing: false,
       });
 
-      // After browser closes, check payment status
-      // In production, use webhooks or deep links for better UX
-      setTimeout(async () => {
-        try {
-          const status = await checkPaymentStatus(result.orderId);
-          
-          if (status.payment_status === 'SUCCESS') {
-            navigation.navigate('PaymentSuccess', {
-              orderId: result.orderId,
-              amount: paymentAmount,
-            });
-          } else if (status.payment_status === 'FAILED') {
-            navigation.navigate('PaymentFailed', {
-              orderId: result.orderId,
-              error: status.payment_message || 'Payment failed',
-            });
-          } else {
-            // Still pending - show option to check again
-            Alert.alert(
-              'Payment Pending',
-              'Your payment is still being processed. Would you like to check the status again?',
-              [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                  text: 'Check Status',
-                  onPress: async () => {
-                    try {
-                      const updatedStatus = await checkPaymentStatus(result.orderId);
-                      if (updatedStatus.payment_status === 'SUCCESS') {
-                        navigation.navigate('PaymentSuccess', {
-                          orderId: result.orderId,
-                          amount: paymentAmount,
-                        });
-                      } else {
+      // After browser closes, poll payment status (UPI payments may take time)
+      // Poll up to 5 times with increasing delays for UPI payments
+      let pollCount = 0;
+      const maxPolls = 5;
+      const pollDelays = [2000, 3000, 5000, 5000, 5000]; // Progressive delays
+
+      const pollPaymentStatus = async (delay: number) => {
+        setTimeout(async () => {
+          try {
+            const status = await checkPaymentStatus(result.orderId);
+            
+            if (status.payment_status === 'SUCCESS') {
+              // Payment successful - navigate to success screen
+              navigation.navigate('PaymentSuccess', {
+                orderId: result.orderId,
+                amount: paymentAmount,
+              });
+            } else if (status.payment_status === 'FAILED') {
+              navigation.navigate('PaymentFailed', {
+                orderId: result.orderId,
+                error: status.payment_message || 'Payment failed',
+              });
+            } else if (pollCount < maxPolls - 1) {
+              // Still pending - poll again
+              pollCount++;
+              pollPaymentStatus(pollDelays[pollCount]);
+            } else {
+              // Max polls reached - show manual check option
+              Alert.alert(
+                'Payment Pending',
+                'Your payment is still being processed. UPI payments may take a few minutes. Would you like to check the status again?',
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  {
+                    text: 'Check Status',
+                    onPress: async () => {
+                      try {
+                        const updatedStatus = await checkPaymentStatus(result.orderId);
+                        if (updatedStatus.payment_status === 'SUCCESS') {
+                          navigation.navigate('PaymentSuccess', {
+                            orderId: result.orderId,
+                            amount: paymentAmount,
+                          });
+                        } else {
+                          navigation.navigate('PaymentFailed', {
+                            orderId: result.orderId,
+                            error: updatedStatus.payment_message || 'Payment not completed',
+                          });
+                        }
+                      } catch (error: any) {
                         navigation.navigate('PaymentFailed', {
                           orderId: result.orderId,
-                          error: updatedStatus.payment_message || 'Payment not completed',
+                          error: error.message || 'Failed to check payment status',
                         });
                       }
-                    } catch (error: any) {
-                      navigation.navigate('PaymentFailed', {
-                        orderId: result.orderId,
-                        error: error.message || 'Failed to check payment status',
-                      });
-                    }
+                    },
                   },
-                },
-              ]
-            );
+                ]
+              );
+            }
+          } catch (error: any) {
+            // On error, still allow manual check
+            if (pollCount < maxPolls - 1) {
+              pollCount++;
+              pollPaymentStatus(pollDelays[pollCount]);
+            } else {
+              navigation.navigate('PaymentFailed', {
+                orderId: result.orderId,
+                error: error.message || 'Failed to verify payment status',
+              });
+            }
           }
-        } catch (error: any) {
-          navigation.navigate('PaymentFailed', {
-            orderId: result.orderId,
-            error: error.message || 'Failed to verify payment status',
-          });
-        }
-      }, 2000); // Wait 2 seconds after browser closes
+        }, delay);
+      };
+
+      // Start polling
+      pollPaymentStatus(pollDelays[0]);
 
     } catch (error: any) {
       console.error('Payment error:', error);

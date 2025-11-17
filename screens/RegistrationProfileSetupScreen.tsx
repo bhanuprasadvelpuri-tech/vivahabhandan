@@ -131,7 +131,7 @@ export default function RegistrationProfileSetupScreen() {
             <View style={styles.photosGrid}>
               {additionalPhotos.map((photo, index) => (
                 <TouchableOpacity
-                  key={index}
+                  key={photo || `additional-photo-${index}`}
                   style={styles.photoBox}
                   onPress={() => pickImage(false, index)}
                   activeOpacity={0.8}

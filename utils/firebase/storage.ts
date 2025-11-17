@@ -63,3 +63,36 @@ export async function deletePhoto(path: string): Promise<void> {
   }
 }
 
+/**
+ * Upload verification document to Firebase Storage
+ * @param uri - Local file URI
+ * @param userId - User ID
+ * @param documentType - Type of document (aadhaar, passport, etc.)
+ * @param fileType - Type of file (front, back, selfie)
+ */
+export async function uploadVerificationDocument(
+  uri: string,
+  userId: string,
+  documentType: string,
+  fileType: 'front' | 'back' | 'selfie'
+): Promise<string> {
+  try {
+    // Read file as blob
+    const response = await fetch(uri);
+    const blob = await response.blob();
+
+    // Create storage reference: verification/{userId}/{documentType}_{fileType}.jpg
+    const fileName = `verification/${userId}/${documentType}_${fileType}.jpg`;
+    const storageRef = ref(storage, fileName);
+
+    // Upload file
+    await uploadBytes(storageRef, blob);
+
+    // Get download URL
+    const downloadURL = await getDownloadURL(storageRef);
+    return downloadURL;
+  } catch (error: any) {
+    throw new Error(error.message || 'Failed to upload verification document');
+  }
+}
+

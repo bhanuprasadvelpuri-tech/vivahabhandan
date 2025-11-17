@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Heart shape (centered, safe zone) -->
+  <path d="M512 700 C512 700, 300 550, 300 400 C300 350, 350 320, 400 340 C425 320, 462 300, 512 300 C562 300, 599 320, 624 340 C674 320, 724 350, 724 400 C724 550, 512 700, 512 700 Z" 
+        fill="#D7263D"/>
+  
+  <!-- VB Text -->
+  <text x="512" y="450" 
+        font-family="Arial, sans-serif" 
+        font-size="180" 
+        font-weight="bold" 
+        fill="#FFFFFF" 
+        text-anchor="middle" 
+        dominant-baseline="middle">VB</text>
+</svg>

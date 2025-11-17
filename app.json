@@ -1,38 +1,57 @@
 {
   "expo": {
     "name": "VivahaBandhan",
-    "slug": "vivahabandhan",
+    "slug": "vivahabhandan",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-
+    "icon": "./assets/icon.png",
     "splash": {
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#FCEABB"
     },
-
-    "assetBundlePatterns": ["**/*"],
-
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.vivahabandhan.app"
+      "bundleIdentifier": "com.vivahabandhan.app",
+      "icon": "./assets/icon.png",
+      "splash": {
+        "image": "./assets/splash.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#FCEABB"
+      }
     },
-
     "android": {
       "package": "com.vivahabandhan.app",
       "versionCode": 1,
+      "icon": "./assets/icon.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FCEABB"
+      },
+      "splash": {
+        "image": "./assets/splash.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#FCEABB"
+      },
       "permissions": [
+        "INTERNET",
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",
-        "READ_MEDIA_IMAGES",
-        "INTERNET"
+        "READ_MEDIA_IMAGES"
       ],
       "queries": [
         {
-          "schemes": ["https", "cashfree"]
+          "schemes": [
+            "https",
+            "cashfree"
+          ]
         }
       ]
     },
@@ -43,17 +62,6 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-
-    "extra": {
-      "eas": {
-        "projectId": "d26ba085-77d0-45af-a459-d0c626bea385"
-      }
-    },
-
-    "cli": {
-      "appVersionSource": "remote"
-    },
-
     "plugins": [
       [
         "expo-build-properties",
@@ -64,7 +72,16 @@
             "minSdkVersion": 23
           }
         }
-      ]
-    ]
+      ],
+      "expo-asset"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "55221be0-ed15-4c29-9379-194a471f054d"
+      }
+    },
+    "cli": {
+      "appVersionSource": "remote"
+    }
   }
 }

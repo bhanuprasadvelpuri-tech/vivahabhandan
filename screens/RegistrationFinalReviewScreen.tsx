@@ -249,14 +249,17 @@ export default function RegistrationFinalReviewScreen() {
             <Text style={styles.cardTitle}>Photos</Text>
             {uploadedPhotos.length > 0 ? (
               <View style={styles.photosGrid}>
-                {uploadedPhotos.map((photo, index) => (
-                  <View key={index} style={styles.photoSlot}>
-                    <Image
-                      source={{ uri: (photo as { uri: string }).uri }}
-                      style={styles.photoImage}
-                    />
-                  </View>
-                ))}
+                {uploadedPhotos.map((photo, index) => {
+                  const photoUri = (photo as { uri: string }).uri;
+                  return (
+                    <View key={photoUri || `photo-${index}`} style={styles.photoSlot}>
+                      <Image
+                        source={{ uri: photoUri }}
+                        style={styles.photoImage}
+                      />
+                    </View>
+                  );
+                })}
               </View>
             ) : (
               <Text style={styles.noPhotosText}>No photos uploaded</Text>
@@ -333,8 +336,8 @@ export default function RegistrationFinalReviewScreen() {
               <View style={styles.chipsContainer}>
                 <Text style={styles.infoLabel}>Hobbies:</Text>
                 <View style={styles.chipsRow}>
-                  {profileData.hobbies.map((hobby, index) => (
-                    <View key={index} style={styles.chip}>
+                  {profileData.hobbies.map((hobby) => (
+                    <View key={hobby} style={styles.chip}>
                       <Text style={styles.chipText}>{hobby}</Text>
                     </View>
                   ))}
@@ -345,8 +348,8 @@ export default function RegistrationFinalReviewScreen() {
               <View style={styles.chipsContainer}>
                 <Text style={styles.infoLabel}>Personality:</Text>
                 <View style={styles.chipsRow}>
-                  {profileData.personalityTraits.map((trait, index) => (
-                    <View key={index} style={styles.chip}>
+                  {profileData.personalityTraits.map((trait) => (
+                    <View key={trait} style={styles.chip}>
                       <Text style={styles.chipText}>{trait}</Text>
                     </View>
                   ))}

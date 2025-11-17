@@ -127,7 +127,7 @@ export default function RegistrationPhotoUploadScreen() {
         <View style={styles.formContainer}>
           <View style={styles.photosGrid}>
             {photos.map((photo, index) => (
-              <View key={index} style={styles.photoSlot}>
+              <View key={photo?.uri || `photo-slot-${index}`} style={styles.photoSlot}>
                 {photo ? (
                   <>
                     <Image source={{ uri: photo.uri }} style={styles.photoImage} />

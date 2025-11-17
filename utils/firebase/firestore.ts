@@ -27,6 +27,15 @@ export interface UserProfile {
   language?: string;
   interests?: string[];
   photos?: string[];
+  bio?: string;
+  preferences?: {
+    ageMin?: number;
+    ageMax?: number;
+    preferredCaste?: string;
+    preferredMaritalStatus?: string[];
+    radius?: number;
+  };
+  dateOfBirth?: string;
   createdAt?: string;
   updatedAt?: string;
   [key: string]: any;

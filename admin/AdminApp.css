@@ -1,0 +1,16 @@
+.admin-app {
+  min-height: 100vh;
+}
+
+.admin-loading-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-loading {
+  font-size: 18px;
+  color: #666;
+}
+

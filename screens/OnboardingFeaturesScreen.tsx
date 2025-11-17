@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   View,
   Text,
@@ -97,9 +97,9 @@ export default function OnboardingFeaturesScreen() {
 
           {/* Features List */}
           <View style={styles.featuresContainer}>
-            {features.map((feature, index) => (
+            {features.map((feature) => (
               <FeatureCard
-                key={index}
+                key={feature.title}
                 icon={feature.icon}
                 title={feature.title}
                 description={feature.description}

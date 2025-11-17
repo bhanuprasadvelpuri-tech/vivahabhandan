@@ -10,10 +10,13 @@ import {
   Alert,
   Platform,
   ActionSheetIOS,
+  ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { submitVerification, DocumentType } from '../utils/firebase/verificationService';
+import { auth } from '../firebaseConfig';
 
 type RootStackParamList = {
   VerificationUploadScreen: undefined;
@@ -30,12 +33,23 @@ type ImageItem = {
   uri: string;
 } | null;
 
+const DOCUMENT_TYPES: { label: string; value: DocumentType }[] = [
+  { label: 'Aadhaar Card', value: 'aadhaar' },
+  { label: 'Passport', value: 'passport' },
+  { label: 'Driving License', value: 'driving_license' },
+  { label: 'PAN Card', value: 'pan_card' },
+  { label: 'Voter ID', value: 'voter_id' },
+];
+
 export default function VerificationUploadScreen() {
   const navigation = useNavigation<NavigationProp>();
 
-  const [aadhaarFront, setAadhaarFront] = useState<ImageItem>(null);
-  const [aadhaarBack, setAadhaarBack] = useState<ImageItem>(null);
+  const [documentType, setDocumentType] = useState<DocumentType>('aadhaar');
+  const [showDocumentPicker, setShowDocumentPicker] = useState(false);
+  const [frontImage, setFrontImage] = useState<ImageItem>(null);
+  const [backImage, setBackImage] = useState<ImageItem>(null);
   const [selfie, setSelfie] = useState<ImageItem>(null);
+  const [uploading, setUploading] = useState(false);
 
   const requestPermissions = async () => {
     const { status: libraryStatus } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -100,20 +114,20 @@ export default function VerificationUploadScreen() {
     return null;
   };
 
-  const handleAadhaarFront = async () => {
+  const handleFrontImage = async () => {
     showImageSourceOptions(async (source) => {
       const image = await pickImage(source);
       if (image) {
-        setAadhaarFront(image);
+        setFrontImage(image);
       }
     });
   };
 
-  const handleAadhaarBack = async () => {
+  const handleBackImage = async () => {
     showImageSourceOptions(async (source) => {
       const image = await pickImage(source);
       if (image) {
-        setAadhaarBack(image);
+        setBackImage(image);
       }
     });
   };
@@ -127,29 +141,62 @@ export default function VerificationUploadScreen() {
     });
   };
 
-  const handleDeleteAadhaarFront = () => {
-    setAadhaarFront(null);
+  const handleDeleteFrontImage = () => {
+    setFrontImage(null);
   };
 
-  const handleDeleteAadhaarBack = () => {
-    setAadhaarBack(null);
+  const handleDeleteBackImage = () => {
+    setBackImage(null);
   };
 
   const handleDeleteSelfie = () => {
     setSelfie(null);
   };
 
-  const handleSubmit = () => {
-    if (!aadhaarFront || !aadhaarBack || !selfie) {
-      Alert.alert(
-        'Please upload all required photos / దయచేసి అవసరమైన ఫోటోలు అప్లోడ్ చేయండి',
-        'Please upload all required photos / దయచేసి అవసరమైన ఫోటోలు అప్లోడ్ చేయండి'
-      );
+  const handleSubmit = async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      Alert.alert('Error', 'Please login to submit verification');
       return;
     }
 
-    if (navigation.navigate) {
-      (navigation as any).navigate('VerificationPendingScreen');
+    if (!frontImage || !selfie) {
+      Alert.alert('Required Fields', 'Please upload front document and selfie photo');
+      return;
+    }
+
+    // For documents that require back image (like Aadhaar), check if back image is uploaded
+    if (documentType === 'aadhaar' && !backImage) {
+      Alert.alert('Required Fields', 'Please upload both front and back of your Aadhaar card');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      await submitVerification(
+        documentType,
+        frontImage.uri,
+        backImage?.uri || null,
+        selfie.uri
+      );
+
+      Alert.alert(
+        'Verification Submitted',
+        'Your documents have been submitted for verification. You will be notified once the review is complete.',
+        [
+          {
+            text: 'OK',
+            onPress: () => {
+              navigation.navigate('VerificationPendingScreen');
+            },
+          },
+        ]
+      );
+    } catch (error: any) {
+      console.error('Error submitting verification:', error);
+      Alert.alert('Upload Failed', error.message || 'Failed to submit verification. Please try again.');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -169,32 +216,80 @@ export default function VerificationUploadScreen() {
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Identity Verification</Text>
           <Text style={styles.headerSubtitle}>
-            Upload Aadhaar & Selfie to verify your profile
+            Upload your ID document & Selfie to verify your profile
           </Text>
         </View>
 
         {/* Form Container */}
         <View style={styles.formContainer}>
-          {/* Aadhaar Upload Section */}
+          {/* Document Type Selection */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Aadhaar Card</Text>
-            <Text style={styles.cardSubtitle}>Front & Back Required</Text>
+            <Text style={styles.cardTitle}>Select Document Type</Text>
+            <Text style={styles.cardSubtitle}>Choose the document you want to verify with</Text>
+            <TouchableOpacity
+              style={styles.documentTypeButton}
+              onPress={() => setShowDocumentPicker(true)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.documentTypeButtonText}>
+                {DOCUMENT_TYPES.find((dt) => dt.value === documentType)?.label || 'Select Document'}
+              </Text>
+              <Text style={styles.documentTypeArrow}>▼</Text>
+            </TouchableOpacity>
+            {showDocumentPicker && (
+              <View style={styles.documentTypePicker}>
+                {DOCUMENT_TYPES.map((dt) => (
+                  <TouchableOpacity
+                    key={dt.value}
+                    style={[
+                      styles.documentTypeOption,
+                      documentType === dt.value && styles.documentTypeOptionSelected,
+                    ]}
+                    onPress={() => {
+                      setDocumentType(dt.value);
+                      setShowDocumentPicker(false);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      style={[
+                        styles.documentTypeOptionText,
+                        documentType === dt.value && styles.documentTypeOptionTextSelected,
+                      ]}
+                    >
+                      {dt.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Document Upload Section */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>
+              {documentType === 'aadhaar' ? 'Aadhaar Card' : DOCUMENT_TYPES.find((dt) => dt.value === documentType)?.label}
+            </Text>
+            <Text style={styles.cardSubtitle}>
+              {documentType === 'aadhaar' ? 'Front & Back Required' : 'Front Required'}
+            </Text>
 
             <View style={styles.aadhaarContainer}>
               {/* Front */}
               <View style={styles.uploadBoxContainer}>
-                <Text style={styles.uploadLabel}>Front</Text>
+                <Text style={styles.uploadLabel}>Front *</Text>
                 <TouchableOpacity
                   style={styles.uploadBox}
-                  onPress={handleAadhaarFront}
+                  onPress={handleFrontImage}
                   activeOpacity={0.7}
+                  disabled={uploading}
                 >
-                  {aadhaarFront ? (
+                  {frontImage ? (
                     <>
-                      <Image source={{ uri: aadhaarFront.uri }} style={styles.uploadImage} />
+                      <Image source={{ uri: frontImage.uri }} style={styles.uploadImage} />
                       <TouchableOpacity
                         style={styles.deleteButton}
-                        onPress={handleDeleteAadhaarFront}
+                        onPress={handleDeleteFrontImage}
                         activeOpacity={0.7}
                       >
                         <Text style={styles.deleteButtonText}>×</Text>
@@ -206,30 +301,33 @@ export default function VerificationUploadScreen() {
                 </TouchableOpacity>
               </View>
 
-              {/* Back */}
-              <View style={styles.uploadBoxContainer}>
-                <Text style={styles.uploadLabel}>Back</Text>
-                <TouchableOpacity
-                  style={styles.uploadBox}
-                  onPress={handleAadhaarBack}
-                  activeOpacity={0.7}
-                >
-                  {aadhaarBack ? (
-                    <>
-                      <Image source={{ uri: aadhaarBack.uri }} style={styles.uploadImage} />
-                      <TouchableOpacity
-                        style={styles.deleteButton}
-                        onPress={handleDeleteAadhaarBack}
-                        activeOpacity={0.7}
-                      >
-                        <Text style={styles.deleteButtonText}>×</Text>
-                      </TouchableOpacity>
-                    </>
-                  ) : (
-                    <Text style={styles.plusIcon}>+</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
+              {/* Back - Only show for Aadhaar */}
+              {documentType === 'aadhaar' && (
+                <View style={styles.uploadBoxContainer}>
+                  <Text style={styles.uploadLabel}>Back *</Text>
+                  <TouchableOpacity
+                    style={styles.uploadBox}
+                    onPress={handleBackImage}
+                    activeOpacity={0.7}
+                    disabled={uploading}
+                  >
+                    {backImage ? (
+                      <>
+                        <Image source={{ uri: backImage.uri }} style={styles.uploadImage} />
+                        <TouchableOpacity
+                          style={styles.deleteButton}
+                          onPress={handleDeleteBackImage}
+                          activeOpacity={0.7}
+                        >
+                          <Text style={styles.deleteButtonText}>×</Text>
+                        </TouchableOpacity>
+                      </>
+                    ) : (
+                      <Text style={styles.plusIcon}>+</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </View>
 
@@ -284,11 +382,19 @@ export default function VerificationUploadScreen() {
 
           {/* Submit Button */}
           <TouchableOpacity
-            style={styles.submitButton}
+            style={[styles.submitButton, uploading && styles.submitButtonDisabled]}
             onPress={handleSubmit}
             activeOpacity={0.8}
+            disabled={uploading}
           >
-            <Text style={styles.submitButtonText}>Submit for Verification</Text>
+            {uploading ? (
+              <View style={styles.uploadingContainer}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+                <Text style={styles.submitButtonText}>Uploading...</Text>
+              </View>
+            ) : (
+              <Text style={styles.submitButtonText}>Submit for Verification</Text>
+            )}
           </TouchableOpacity>
 
           {/* Skip Link */}
@@ -495,6 +601,57 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.5,
+  },
+  submitButtonDisabled: {
+    opacity: 0.6,
+  },
+  uploadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  documentTypeButton: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
+    padding: 14,
+    marginTop: 8,
+  },
+  documentTypeButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#003B73',
+  },
+  documentTypeArrow: {
+    fontSize: 12,
+    color: '#666',
+  },
+  documentTypePicker: {
+    marginTop: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    overflow: 'hidden',
+  },
+  documentTypeOption: {
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  documentTypeOptionSelected: {
+    backgroundColor: '#F9D423',
+  },
+  documentTypeOptionText: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#333',
+  },
+  documentTypeOptionTextSelected: {
+    fontWeight: '700',
+    color: '#003B73',
   },
   skipContainer: {
     marginTop: 16,
